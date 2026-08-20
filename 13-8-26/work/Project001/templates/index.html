@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDW — Ultimate Control</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css?v=2.0">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/chartjs-plugin-dragdata@2.2.3/dist/chartjs-plugin-dragdata.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammertime.js@1.1.0/hammertime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+</head>
+
+<body>
+    <header id="main-header">
+        <div class="header-left">
+            <div class="logo-mark"></div>
+            <h1>SDW<span class="accent"> CONTROL</span></h1>
+        </div>
+        <div class="header-right">
+            <div class="status-pill">
+                <span class="status-dot" id="status-dot"></span>
+                <span id="status-text">CONNECTING</span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="tab-nav">
+        <button class="tab-btn active" onclick="showTab('telemetry')">DASHBOARD</button>
+        <button class="tab-btn" onclick="showTab('tuning')">FEEL TUNING</button>
+        <button class="tab-btn" onclick="showTab('wizards')">HARDWARE WIZARDS</button>
+        <button class="tab-btn" onclick="showTab('graphs')">LIVE GRAPHS</button>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- TAB: TELEMETRY -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section id="tab-telemetry" class="tab-content active">
+        <div class="telemetry-grid">
+            <div class="telem-card">
+                <span class="telem-label">Position</span>
+                <span class="telem-value" id="telem-pos">0</span>
+            </div>
+            <div class="telem-card">
+                <span class="telem-label">Velocity</span>
+                <span class="telem-value" id="telem-vel">0.0<small>RPM</small></span>
+            </div>
+            <div class="telem-card">
+                <span class="telem-label">Torque</span>
+                <span class="telem-value" id="telem-tq">0.0<small>%</small></span>
+            </div>
+            <div class="telem-card">
+                <span class="telem-label">Load Cell</span>
+                <span class="telem-value" id="telem-force">0.0<small>N</small></span>
+            </div>
+            <div class="telem-card">
+                <span class="telem-label">Motor Current</span>
+                <span class="telem-value" id="telem-current">0.00<small>A</small></span>
+            </div>
+        </div>
+
+        <div class="control-grid">
+            <button class="ctrl-btn enable-btn" id="btn-enable" onclick="toggleEnable()">
+                <div class="btn-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                    </svg>
+                </div>
+                <span class="btn-label">Drive State</span>
+                <span class="btn-status" id="enable-status">OFFLINE</span>
+            </button>
+
+            <button class="ctrl-btn" id="btn-calibrate-pos" onclick="startPosCal()">
+                <div class="btn-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M12 2v20M2 12h20" />
+                        <circle cx="12" cy="12" r="4" />
+                    </svg>
+                </div>
+                <span class="btn-label">Auto Center</span>
+                <span class="btn-status" id="cal-status">READY</span>
+                <div class="progress-bar-container" id="cal-progress-container" style="display:none">
+                    <div class="progress-fill" id="cal-progress-fill"></div>
+                </div>
+            </button>
+
+            <button class="ctrl-btn estop-btn" onclick="emergencyStop()">
+                <div class="btn-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <circle cx="12" cy="16" r="0.5" fill="currentColor" />
+                    </svg>
+                </div>
+                <span class="btn-label">E-STOP</span>
+                <span class="btn-status">KILL SIGNAL</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- TAB: TUNING -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section id="tab-tuning" class="tab-content">
+        <div class="tuning-panel">
+            <!-- IMPEDANCE PHYSICS -->
+            <div class="tune-group">
+                <h3>Impedance Physics <span class="param-info-btn" data-info="impedance-physics"
+                        onclick="toggleParamInfo(event, this)">i</span></h3>
+                
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Spring Stiffness (K) [N/m]</span>
+                        <input type="number" id="num-k" class="fine-tune-input" min="0" max="25000" step="1" oninput="syncNumToSlide('k')">
+                    </div>
+                    <input type="range" id="slide-k" min="0" max="25000" step="1" oninput="syncSlideToNum('k')">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Damping (B) [Ns/m]</span>
+                        <input type="number" id="num-b" class="fine-tune-input" min="0" step="any" oninput="syncNumToSlide('b')">
+                    </div>
+                    <input type="range" id="slide-b" min="0" max="10000" step="0.5" oninput="syncSlideToNum('b')">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Virtual Mass (M) [kg]</span>
+                        <input type="number" id="num-m" class="fine-tune-input" min="0.01" max="150.0" step="0.05"
+                            oninput="syncNumToSlide('m')">
+                    </div>
+                    <input type="range" id="slide-m" min="0.01" max="150.0" step="0.05" oninput="syncSlideToNum('m')">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Coasting Decay Time (ms)</span>
+                        <input type="number" id="num-coasting-decay" class="fine-tune-input" step="5"
+                            oninput="syncNumToSlide('coasting-decay')">
+                    </div>
+                    <input type="range" id="slide-coasting-decay" min="0" max="500" step="5"
+                        oninput="syncSlideToNum('coasting-decay')">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Virtual Center (mm)</span>
+                        <input type="number" id="num-vcenter" class="fine-tune-input" step="0.1"
+                            oninput="syncNumToSlide('vcenter')">
+                    </div>
+                    <input type="range" id="slide-vcenter" min="-100" max="100" step="0.1"
+                        oninput="syncSlideToNum('vcenter')">
+                </div>
+
+                <!-- Physics Feature Toggles -->
+                <div style="display:flex; flex-direction:column; gap: 8px; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.08);">
+                    <div style="font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Free-Float Drift Helpers (Active when K=0)</div>
+                    <div style="display:flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 0.85rem; color: var(--text-dim);">Convergence Grounding</span>
+                        <label class="switch">
+                            <input type="checkbox" id="check-enable-grounding" onchange="updateTune()">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                    <div style="display:flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 0.85rem; color: var(--text-dim);">Rest Drift Clamp</span>
+                        <label class="switch">
+                            <input type="checkbox" id="check-enable-drift-clamp" onchange="updateTune()">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                    <div style="display:flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 0.85rem; color: var(--text-dim);">Active Coasting Decay</span>
+                        <label class="switch">
+                            <input type="checkbox" id="check-enable-coasting" onchange="updateTune()">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CORE CONTROL LOOP TUNING (Moved from Wizard) -->
+            <div class="tune-group">
+                <h3>Core Control Loop Tuning <span class="param-info-btn" data-info="global-gains"
+                        onclick="toggleParamInfo(event, this)">i</span></h3>
+                <p style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 1.2rem;">Adjust lower-level motor response to track virtual dynamics smoothly without vibration.</p>
+                
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Tracking Stiffness (Kp)</span>
+                        <input type="number" id="num-tracking-k" class="fine-tune-input"
+                            oninput="syncNumToSlide('tracking-k')">
+                    </div>
+                    <input type="range" id="slide-tracking-k" min="0.1" max="45000" step="0.1"
+                        oninput="syncSlideToNum('tracking-k')">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Tracking Damping (Kd)</span>
+                        <input type="number" id="num-tracking-d" class="fine-tune-input"
+                            oninput="syncNumToSlide('tracking-d')">
+                    </div>
+                    <input type="range" id="slide-tracking-d" min="0" max="3000" step="1"
+                        oninput="syncSlideToNum('tracking-d')">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Stability Filter (Kp)</span>
+                        <input type="number" id="num-force-kp" class="fine-tune-input"
+                            oninput="syncNumToSlide('force-kp')">
+                    </div>
+                    <input type="range" id="slide-force-kp" min="0.01" max="5.0" step="0.01"
+                        oninput="syncSlideToNum('force-kp')">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Slew Rate (N/s)</span>
+                        <input type="number" id="num-slew" class="fine-tune-input"
+                            oninput="syncNumToSlide('slew')">
+                    </div>
+                    <input type="range" id="slide-slew" min="10" max="10000" step="10"
+                        oninput="syncSlideToNum('slew')">
+                </div>
+            </div>
+
+            <div class="tune-group">
+                <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin:0">Active Force Curve <span class="param-info-btn" data-info="active-force-curve"
+                            onclick="toggleParamInfo(event, this)">i</span></h3>
+                    <label class="switch">
+                        <input type="checkbox" id="check-fp" onchange="updateTune()">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div
+                    style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 10px;">
+                    <span style="font-size: 0.75rem; color: var(--text-dim);">Graph Intensity & Scale</span>
+                    <div style="display:flex; align-items:center; gap: 12px; flex-wrap: wrap;">
+                        <!-- Zoom Slider -->
+                        <div style="display:flex; align-items:center; gap: 6px;">
+                            <span style="font-size: 0.7rem; color: var(--text-dim);">Zoom</span>
+                            <input type="range" id="fp-zoom-slider" min="1" max="5" step="0.1" value="1"
+                                style="width: 100px;" oninput="adjustFpGraphZoom()">
+                        </div>
+                    </div>
+                </div>
+                <div id="fp-chart-container"
+                    style="background: rgba(0,0,0,0.3); padding: 0.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); position: relative; height: 400px; margin-bottom: 1.5rem; overflow: hidden;">
+                    <div id="fp-chart-inner" style="width: 100%; height: 100%;">
+                        <canvas id="fp-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Electronic Deadzone (mm)</span>
+                        <input type="number" id="num-deadzone" class="fine-tune-input" step="0.1"
+                            oninput="syncNumToSlide('deadzone')">
+                    </div>
+                    <input type="range" id="slide-deadzone" min="0" max="50" step="0.1"
+                        oninput="syncSlideToNum('deadzone')">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Hardstop Stiffness</span>
+                        <input type="number" id="num-fp-hs" class="fine-tune-input" oninput="syncNumToSlide('fp-hs')">
+                    </div>
+                    <input type="range" id="slide-fp-hs" min="1000" max="30000" step="500"
+                        oninput="syncSlideToNum('fp-hs')">
+                </div>
+            </div>
+
+            <div class="tune-group">
+                <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin:0">Hardware Hiding <span class="param-info-btn" data-info="hardware-hiding"
+                            onclick="toggleParamInfo(event, this)">i</span></h3>
+                    <div style="display:flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 0.8rem; color: var(--text-dim);">Invert Load Cell</span>
+                        <label class="switch">
+                            <input type="checkbox" id="check-invert-lc" onchange="updateTune()">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Load Cell Deadband (N)</span>
+                        <input type="number" id="num-lc-deadband" class="fine-tune-input" step="0.01"
+                            oninput="syncNumToSlide('lc-deadband')">
+                    </div>
+                    <input type="range" id="slide-lc-deadband" min="0" max="2.0" step="0.01"
+                        oninput="syncSlideToNum('lc-deadband')">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Friction Coulomb (N)</span>
+                        <input type="number" id="num-fric-n" class="fine-tune-input" step="0.1"
+                            oninput="syncNumToSlide('fric-n')">
+                    </div>
+                    <input type="range" id="slide-fric-n" min="0" max="25" step="0.1"
+                        oninput="syncSlideToNum('fric-n')">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Stribeck Breakaway Ratio</span>
+                        <input type="number" id="num-stribeck-ratio" class="fine-tune-input" step="0.1"
+                            oninput="syncNumToSlide('stribeck-ratio')">
+                    </div>
+                    <input type="range" id="slide-stribeck-ratio" min="1.0" max="3.5" step="0.1"
+                        oninput="syncSlideToNum('stribeck-ratio')">
+                </div>
+
+                <!-- Stribeck Dynamic F vs Velocity Chart -->
+                <div style="margin-top: 1rem; margin-bottom: 1.5rem;">
+                    <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                        <span style="font-size: 0.8rem; font-weight: 600; color: var(--accent);">Stribeck Curve (F vs Velocity)</span>
+                        <span style="font-size: 0.7rem; color: var(--text-dim);" id="stribeck-chart-legend">Breakaway: 0.0 N | Kinetic: 0.0 N</span>
+                    </div>
+                    <div id="stribeck-chart-container"
+                        style="background: rgba(0,0,0,0.3); padding: 0.5rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); height: 180px; position: relative;">
+                        <canvas id="stribeck-chart"></canvas>
+                    </div>
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header"><span>Friction Cancellation</span><span class="slider-val"
+                            id="val-fric">0%</span></div>
+                    <input type="range" id="slide-fric" min="0" max="1.5" step="0.01" oninput="updateTune()">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header"><span>Inertia Compensation</span><span class="slider-val"
+                            id="val-iner">0%</span></div>
+                    <input type="range" id="slide-iner" min="0" max="1" step="0.01" oninput="updateTune()">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header"><span>Gravity Balance</span><span class="slider-val"
+                            id="val-grav">0%</span></div>
+                    <input type="range" id="slide-grav" min="0" max="1" step="0.01" oninput="updateTune()">
+                </div>
+            </div>
+
+            <div class="tune-group">
+                <h3>Global Gains & Safety <span class="param-info-btn" data-info="global-gains"
+                        onclick="toggleParamInfo(event, this)">i</span></h3>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Output Gain (Multiplier)</span>
+                        <input type="number" id="num-gain" class="fine-tune-input" step="0.1"
+                            oninput="syncNumToSlide('gain')">
+                    </div>
+                    <input type="range" id="slide-gain" min="0.1" max="10.0" step="0.1"
+                        oninput="syncSlideToNum('gain')">
+                </div>
+                <div class="slider-row" style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1rem;">
+                    <div class="slider-header">
+                        <span style="color:var(--accent)">Safety: Max Force (N)</span>
+                        <input type="number" id="num-maxf" class="fine-tune-input" oninput="syncNumToSlide('maxf')">
+                    </div>
+                    <input type="range" id="slide-maxf" min="50" max="1000" step="10" oninput="syncSlideToNum('maxf')">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span style="color:var(--accent)">Safety: Max Velocity (m/s)</span>
+                        <input type="number" id="num-maxv" class="fine-tune-input" step="0.01"
+                            oninput="syncNumToSlide('maxv')">
+                    </div>
+                    <input type="range" id="slide-maxv" min="0.01" max="0.50" step="0.01"
+                        oninput="syncSlideToNum('maxv')">
+                </div>
+                <div class="slider-row" style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1rem;">
+                    <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <span style="color:var(--accent); font-weight: 600;">Current-Based Safety Limits</span>
+                        <label class="switch">
+                            <input type="checkbox" id="check-curr-safety" onchange="updateTune()">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Current Limit (Amperes)</span>
+                        <input type="number" id="num-curr-thresh" class="fine-tune-input" step="0.1"
+                            oninput="syncNumToSlide('curr-thresh')">
+                    </div>
+                    <input type="range" id="slide-curr-thresh" min="1.0" max="20.0" step="0.1"
+                        oninput="syncSlideToNum('curr-thresh')">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-header">
+                        <span>Debounce Duration (ms)</span>
+                        <input type="number" id="num-curr-debounce" class="fine-tune-input" step="1"
+                            oninput="syncNumToSlide('curr-debounce')">
+                    </div>
+                    <input type="range" id="slide-curr-debounce" min="5" max="500" step="1"
+                        oninput="syncSlideToNum('curr-debounce')">
+                </div>
+                <div class="slider-row" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 0.8rem;">
+                    <span>Telemetry Source</span>
+                    <select id="select-curr-source" onchange="updateTune()" 
+                        style="background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: white; padding: 6px 12px; border-radius: 6px; font-size:0.85rem; outline: none; width: 120px;">
+                        <option value="SDO">SDO Read</option>
+                        <option value="PDO">PDO Torque</option>
+                    </select>
+                </div>
+                <div class="slider-row" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                    <span>Auto-Recover on Normal</span>
+                    <label class="switch">
+                        <input type="checkbox" id="check-curr-autorecover" onchange="updateTune()">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div style="margin-top: 2rem; text-align: center;">
+            <button class="primary-btn" onclick="saveSettings()">SAVE TO PERMANENT STORAGE</button>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- TAB: WIZARDS -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section id="tab-wizards" class="tab-content">
+        <div class="wizard-container">
+            <!-- STEP 1: LOAD CELL -->
+            <div class="wiz-step-card" id="wiz-step-1">
+                <span class="step-num">1</span>
+                <div class="wiz-content">
+                    <h2>Advanced Load Cell Calibration</h2>
+                    <p>Proper multi-point calibration. Hang various weights to generate a linearity plot.</p>
+
+                    <div
+                        style="background: rgba(212, 175, 55, 0.1); border: 1px solid var(--accent); padding: 8px 12px; border-radius: 6px; font-size: 0.75rem; margin-bottom: 1rem; color: var(--accent);">
+                        <b>💡 CONVENTION:</b> Force toward <b>Positive Limit</b> is (+). Force toward <b>Negative
+                            Limit</b> is (-).
+                    </div>
+
+                    <div
+                        style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+                        <!-- Left: Points Table -->
+                        <div
+                            style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 8px; display:flex; flex-direction:column;">
+                            <div style="flex: 1; overflow-y: auto; max-height: 200px;">
+                                <table style="width: 100%; font-size: 0.8rem; border-collapse: collapse;">
+                                    <thead style="color: var(--accent); border-bottom: 1px solid var(--border);">
+                                        <tr>
+                                            <th align="left">Force (N)</th>
+                                            <th align="right">Raw Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="lc-points-body">
+                                        <!-- Points will be listed here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div style="margin-top: 1rem; display: flex; gap: 8px;">
+                                <input type="number" id="in-lc-n" placeholder="Known (N)"
+                                    style="flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: white; padding: 6px; border-radius: 4px; font-size:0.8rem;">
+                                <button class="primary-btn" style="padding: 6px 12px; font-size: 0.8rem;"
+                                    onclick="snapLcPoint()">SNAP</button>
+                                <button class="primary-btn"
+                                    style="padding: 6px 12px; font-size: 0.8rem; background: var(--danger); color: white;"
+                                    onclick="clearLcPoints()">CLEAR</button>
+                            </div>
+                        </div>
+
+                        <!-- Right: Plot -->
+                        <div
+                            style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 8px; position: relative; height: 300px;">
+                            <canvas id="lc-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div
+                        style="margin-top: 2rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+                        <div id="lc-cal-result"
+                            style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent);">No
+                            calibration data yet.</div>
+                        <button class="primary-btn" onclick="computeLcCal()">COMPUTE & SAVE</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: LEAD DISCOVERY -->
+            <div class="wiz-step-card" id="wiz-step-2">
+                <span class="step-num">2</span>
+                <div class="wiz-content">
+                    <h2>Lead Discovery</h2>
+                    <p>Identify the relationship between motor turns and stick movement.</p>
+
+                    <!-- Current Config Summary -->
+                    <div
+                        style="margin-bottom: 1.5rem; background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 6px; font-size: 0.85rem; border: 1px solid rgba(255,255,255,0.05); display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+                        <div><span style="color:var(--text-dim)">Current Lead:</span> <br><span id="cur-lead"
+                                style="font-family:var(--font-mono); color:var(--accent); font-size:1rem;">0.0000</span>
+                            mm/rev</div>
+                        <div><span style="color:var(--text-dim)">Resolution:</span> <br><span id="cur-res"
+                                style="font-family:var(--font-mono); font-size:1rem;">0</span> PPR</div>
+                        <div><span style="color:var(--text-dim)">Hardware Range:</span> <br><span id="cur-limits"
+                                style="font-family:var(--font-mono); font-size:0.8rem; color:var(--text-dim)">[No
+                                Calibration Saved]</span></div>
+                    </div>
+
+                    <p style="font-size: 0.85rem; color: var(--text-dim);">Enter the <b>Physical Travel Distance
+                            (mm)</b> between stops:</p>
+                    <div class="wiz-actions">
+                        <input type="number" id="in-lead-mm" placeholder="Distance (mm)" value="220"
+                            style="width: 140px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: white; padding: 10px; border-radius: 6px;">
+                        <button class="primary-btn" style="height: 42px;" onclick="runHwCal(2, 'in-lead-mm')">START
+                            DISCOVERY</button>
+                    </div>
+
+                    <!-- Results Review (Hidden by default) -->
+                    <div id="lead-results"
+                        style="display:none; margin-top: 2rem; background: rgba(212, 175, 55, 0.05); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--accent); animation: fadeIn 0.4s ease-out;">
+                        <div
+                            style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem; font-size: 0.9rem; margin-bottom: 1.5rem;">
+                            <div><span style="color:var(--text-dim)">Neg Limit:</span> <br><span id="res-lead-neg"
+                                    style="font-family:var(--font-mono)">0</span></div>
+                            <div><span style="color:var(--text-dim)">Pos Limit:</span> <br><span id="res-lead-pos"
+                                    style="font-family:var(--font-mono)">0</span></div>
+                            <div><span style="color:var(--text-dim)">Revolutions:</span> <br><span id="res-lead-revs"
+                                    style="font-family:var(--font-mono)">0</span></div>
+                            <div><span style="color:var(--text-dim)">Calculated Lead:</span> <br><span
+                                    id="res-lead-final"
+                                    style="font-family:var(--font-mono); font-weight:700; color:var(--accent); font-size: 1.2rem;">0.0000</span>
+                                mm/rev</div>
+                        </div>
+
+                        <div style="border-top: 1px solid rgba(212, 175, 55, 0.2); padding-top: 1.5rem;">
+                            <button class="primary-btn"
+                                style="width: 100%; height: 50px; margin-bottom: 1rem; font-size: 1rem;"
+                                onclick="saveHwCal()">COMMIT LEAD & LIMITS TO HARDWARE</button>
+                            <div style="display: flex; gap: 1rem;">
+                                <button class="primary-btn" onclick="tareLoadCell()"
+                                    style="flex: 1; height: 45px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--accent);">
+                                    TARE LOAD CELL
+                                </button>
+                                <button class="primary-btn" onclick="saveSettings()" style="flex: 1.5; height: 45px;">
+                                    SAVE ALL SETTINGS
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: FRICTION -->
+            <div class="wiz-step-card" id="wiz-step-3">
+                <span class="step-num">3</span>
+                <div class="wiz-content">
+                    <h2>Stiction Measurement</h2>
+                    <div
+                        style="background: rgba(255,255,255,0.03); padding: 0.8rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 3px solid var(--accent);">
+                        <div
+                            style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; margin-bottom: 0.4rem; letter-spacing: 0.5px;">
+                            Current Hardware Configuration</div>
+                        <div style="display:grid; grid-template-columns: 1fr; gap: 0.5rem;">
+                            <div><span style="color:var(--text-dim)">Saved Stiction:</span> <span id="cur-fric"
+                                    style="font-family:var(--font-mono); color:var(--accent)">0.00</span> N</div>
+                        </div>
+                    </div>
+
+                    <p>Automatically measures the force required to break static friction in your drive assembly.</p>
+                    <div class="wiz-actions">
+                        <button class="primary-btn" onclick="runHwCal(3)">MEASURE FRICTION</button>
+                    </div>
+
+                    <!-- Results Review -->
+                    <div id="fric-results"
+                        style="display:none; margin-top: 1.5rem; background: rgba(0, 255, 187, 0.07); padding: 1.2rem; border-radius: 12px; border: 1px solid var(--accent); box-shadow: 0 0 20px rgba(0, 255, 187, 0.1);">
+                        <div style="margin-bottom: 1rem; font-size: 0.8rem; color: var(--text-dim);">
+                            <span
+                                style="border-bottom: 1px solid rgba(255,255,255,0.1); display: block; padding-bottom: 5px; margin-bottom: 8px; font-weight: 600; color: var(--text)">PASSED
+                                SAMPLES (PERMILLE):</span>
+                            <div id="fric-sample-list"
+                                style="display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--font-mono); color: var(--accent);">
+                                <!-- Samples will be injected here -->
+                            </div>
+                        </div>
+                        <div
+                            style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.9rem; background: rgba(0,0,0,0.2); padding: 0.8rem; border-radius: 8px;">
+                            <div><span style="color:var(--text-dim)">Breakaway:</span> <br><span id="res-fric-nm"
+                                    style="font-family:var(--font-mono); font-size: 1.1rem; color: var(--accent)">0.000</span>
+                                Nm</div>
+                            <div><span style="color:var(--text-dim)">Static Friction:</span> <br><span id="res-fric-n"
+                                    style="font-family:var(--font-mono); font-size: 1.1rem; font-weight:700; color: #fff">0.00</span>
+                                N</div>
+                        </div>
+                        <button class="primary-btn"
+                            style="margin-top: 1.2rem; width: 100%; height: 45px; font-weight: 700; letter-spacing: 1px;"
+                            onclick="saveHwCal()">COMMIT FRICTION TO HARDWARE</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 4: EFFICIENCY -->
+            <div class="wiz-step-card" id="wiz-step-4">
+                <span class="step-num">4</span>
+                <div class="wiz-content">
+                    <h2>Mechanical Efficiency</h2>
+                    <div
+                        style="background: rgba(255,255,255,0.03); padding: 0.8rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 3px solid var(--accent);">
+                        <div
+                            style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; margin-bottom: 0.4rem; letter-spacing: 0.5px;">
+                            Current Hardware Configuration</div>
+                        <div style="display:grid; grid-template-columns: 1fr; gap: 0.5rem;">
+                            <div><span style="color:var(--text-dim)">Saved Efficiency:</span> <span id="cur-eff"
+                                    style="font-family:var(--font-mono); color:var(--accent)">0</span> %</div>
+                        </div>
+                    </div>
+                    <p>Calculates the energy loss between the motor and the stick. <b>Requires pushing against the
+                            stick.</b></p>
+                    <div class="wiz-actions">
+                        <button class="primary-btn" onclick="runHwCal(4)">START TEST</button>
+                    </div>
+
+                    <!-- Results Review -->
+                    <div id="eff-results"
+                        style="display:none; margin-top: 1.5rem; background: rgba(0, 255, 187, 0.07); padding: 1.2rem; border-radius: 12px; border: 1px solid var(--accent); box-shadow: 0 0 20px rgba(0, 255, 187, 0.1);">
+                        <div
+                            style="display:grid; grid-template-columns: 1fr; gap: 1rem; font-size: 0.9rem; background: rgba(0,0,0,0.2); padding: 0.8rem; border-radius: 8px;">
+                            <div><span style="color:var(--text-dim)">Efficiency:</span> <br><span id="res-eff-pct"
+                                    style="font-family:var(--font-mono); font-size: 1.1rem; color: var(--accent)">0.0</span>%
+                            </div>
+                        </div>
+                        <button class="primary-btn"
+                            style="margin-top: 1rem; width: 100%; height: 40px; font-weight: 700;"
+                            onclick="saveHwCal()">COMMIT TO HARDWARE</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 5: INERTIA -->
+            <div class="wiz-step-card" id="wiz-step-5">
+                <span class="step-num">5</span>
+                <div class="wiz-content">
+                    <h2>Inertia ID</h2>
+                    <div
+                        style="background: rgba(255,255,255,0.03); padding: 0.8rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 3px solid var(--accent);">
+                        <div
+                            style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; margin-bottom: 0.4rem; letter-spacing: 0.5px;">
+                            Current Hardware Configuration</div>
+                        <div style="display:grid; grid-template-columns: 1fr; gap: 0.5rem;">
+                            <div><span style="color:var(--text-dim)">Saved Mass:</span> <span id="cur-mass"
+                                    style="font-family:var(--font-mono); color:var(--accent)">0.000</span> kg</div>
+                        </div>
+                    </div>
+                    <p>Uses acceleration pulses to identify the physical mass of your assembly for compensation.</p>
+                    <div class="wiz-actions">
+                        <button class="primary-btn" onclick="runHwCal(5)">IDENTIFY MASS</button>
+                    </div>
+
+                    <!-- Results Review -->
+                    <div id="iner-results"
+                        style="display:none; margin-top: 1.5rem; background: rgba(0, 255, 187, 0.07); padding: 1.2rem; border-radius: 12px; border: 1px solid var(--accent); box-shadow: 0 0 20px rgba(0, 255, 187, 0.1);">
+                        <div
+                            style="display:grid; grid-template-columns: 1fr; gap: 1rem; font-size: 0.9rem; background: rgba(0,0,0,0.2); padding: 0.8rem; border-radius: 8px;">
+                            <div><span style="color:var(--text-dim)">Identified Mass:</span> <br><span id="res-iner-kg"
+                                    style="font-family:var(--font-mono); font-size: 1.1rem; color: var(--accent)">0.000</span>
+                                kg</div>
+                        </div>
+                        <button class="primary-btn"
+                            style="margin-top: 1rem; width: 100%; height: 40px; font-weight: 700;"
+                            onclick="saveHwCal()">COMMIT TO HARDWARE</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 6: GRAVITY -->
+            <div class="wiz-step-card" id="wiz-step-6">
+                <span class="step-num">6</span>
+                <div class="wiz-content">
+                    <h2>Gravity Sweep</h2>
+                    <p>Maps the weight of the handle across the full range of motion to enable perfect balance.</p>
+                    <div class="wiz-actions">
+                        <button class="primary-btn" onclick="runHwCal(6)">BEGIN SWEEP</button>
+                    </div>
+
+                    <!-- Results Review -->
+                    <div id="grav-results"
+                        style="display:none; margin-top: 1.5rem; background: rgba(0, 255, 187, 0.07); padding: 1.2rem; border-radius: 12px; border: 1px solid var(--accent); box-shadow: 0 0 20px rgba(0, 255, 187, 0.1);">
+                        <div
+                            style="display:grid; grid-template-columns: 1fr; gap: 1rem; font-size: 0.9rem; background: rgba(0,0,0,0.2); padding: 0.8rem; border-radius: 8px;">
+                            <div><span style="color:var(--text-dim)">Points Mapped:</span> <br><span id="res-grav-pts"
+                                    style="font-family:var(--font-mono); font-size: 1.1rem; color: var(--accent)">0</span>
+                            </div>
+                        </div>
+                        <button class="primary-btn"
+                            style="margin-top: 1rem; width: 100%; height: 40px; font-weight: 700;"
+                            onclick="saveHwCal()">COMMIT TO HARDWARE</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wizard Progress Footer (Sticky) -->
+            <div id="hw-cal-footer"
+                style="display:none; grid-column: 1 / -1; margin-top: 2rem; background: var(--panel-bg); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--accent);">
+                <div style="display:flex; justify-content: space-between; align-items: center;">
+                    <span id="hw-cal-title" style="font-weight: 700; color: var(--accent);">WIZARD ACTIVE</span>
+                    <span id="hw-cal-percent" style="font-family: var(--font-mono);">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-fill" id="hw-cal-progress-fill"></div>
+                </div>
+                <div class="cal-status-text" id="hw-cal-status">Initializing hardware...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- TAB: LIVE GRAPHS -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section id="tab-graphs" class="tab-content">
+        <div class="fine-tune-panel" style="margin-bottom: 1.5rem;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="font-weight: 700; font-size: 1.1rem; color: var(--accent); display: flex; align-items: center; gap: 0.5rem;">
+                        <span id="live-rec-dot" style="width: 10px; height: 10px; border-radius: 50%; background: #00ffbb; display: inline-block;"></span>
+                        LIVE TELEMETRY PLOTS
+                    </div>
+                    <span style="font-size: 0.85rem; color: var(--text-dim);" id="live-point-count">Buffer: 0 pts</span>
+                </div>
+                
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;">
+                    <button class="primary-btn" id="btn-toggle-rec" onclick="toggleLiveRecord()" style="background: rgba(0,255,187,0.15); border: 1px solid var(--accent); color: var(--accent); font-weight: 600; padding: 0.5rem 1rem;">
+                        ⏸️ PAUSE RECORDING
+                    </button>
+                    <button class="primary-btn" onclick="clearLiveBuffer()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: var(--text); font-weight: 600; padding: 0.5rem 1rem;">
+                        🧹 CLEAR BUFFER
+                    </button>
+                    <button class="primary-btn" onclick="exportLiveCSV()" style="background: var(--accent); color: #000; font-weight: 700; padding: 0.5rem 1rem;">
+                        💾 SAVE CSV
+                    </button>
+                    <button class="primary-btn" onclick="exportLivePNG()" style="background: rgba(212,175,55,0.2); border: 1px solid #d4af37; color: #d4af37; font-weight: 600; padding: 0.5rem 1rem;">
+                        📷 EXPORT PNG
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 1.5rem;">
+            <!-- 1. F vs Velocity -->
+            <div class="fine-tune-panel">
+                <div style="font-weight: 600; color: var(--accent); margin-bottom: 0.5rem;">1. Force (Load Cell) vs Velocity</div>
+                <div style="height: 280px; position: relative;">
+                    <canvas id="chart-f-v"></canvas>
+                </div>
+            </div>
+
+            <!-- 2. F vs Displacement -->
+            <div class="fine-tune-panel">
+                <div style="font-weight: 600; color: var(--accent); margin-bottom: 0.5rem;">2. Force (Load Cell) vs Displacement</div>
+                <div style="height: 280px; position: relative;">
+                    <canvas id="chart-f-x"></canvas>
+                </div>
+            </div>
+
+            <!-- 3. F vs Torque -->
+            <div class="fine-tune-panel">
+                <div style="font-weight: 600; color: var(--accent); margin-bottom: 0.5rem;">3. Force (Load Cell) vs Motor Torque</div>
+                <div style="height: 280px; position: relative;">
+                    <canvas id="chart-f-t"></canvas>
+                </div>
+            </div>
+
+            <!-- 4. Torque vs Velocity -->
+            <div class="fine-tune-panel">
+                <div style="font-weight: 600; color: var(--accent); margin-bottom: 0.5rem;">4. Motor Torque vs Velocity</div>
+                <div style="height: 280px; position: relative;">
+                    <canvas id="chart-t-v"></canvas>
+                </div>
+            </div>
+
+            <!-- 5. Torque vs Displacement -->
+            <div class="fine-tune-panel">
+                <div style="font-weight: 600; color: var(--accent); margin-bottom: 0.5rem;">5. Motor Torque vs Displacement</div>
+                <div style="height: 280px; position: relative;">
+                    <canvas id="chart-t-x"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="/static/app.js?v=2.0"></script>
+</body>
+
+</html>

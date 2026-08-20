@@ -1,0 +1,22 @@
+{
+    "calibrated": false,
+    "limit_right": 0,
+    "limit_left": 0,
+    "center": 0,
+    "travel_range": 0,
+    "timestamp": "",
+    "calibration_params": {
+        "torque_permille": 70,
+        "damping": 2.0,
+        "stall_position_threshold": 500,
+        "stall_torque_threshold": 60,
+        "stall_confirm_cycles": 100,
+        "centering_p_gain": 0.001,
+        "centering_d_gain": 4.0,
+        "settle_distance": 200000,
+        "settle_velocity_rpm": 1.0,
+        "settle_hold_cycles": 500,
+        "min_valid_range": 200000,
+        "ramp_cycles": 200
+    }
+}

@@ -1,0 +1,91 @@
+{
+    "system": {
+        "loop_frequency": 1000,
+        "max_torque_permille": 3000,
+        "max_force_n": 300.0,
+        "rated_torque_nm": 1.27,
+        "torque_sign": 1.0,
+        "output_gain": 1.0,
+        "screw_lead": 0.005,
+        "efficiency": 0.90,
+        "encoder_resolution": 131072,
+        "load_cell_enabled": true,
+        "physical_mass": 0.0
+    },
+    "impedance": {
+        "mass": 1.5,
+        "damping": 60.0,
+        "stiffness": 0.0,
+        "virtual_center_alpha": 0.05,
+        "tracking_kp": 15000.0,
+        "tracking_kd": 150.0
+    },
+    "force_profile": {
+        "enabled": true,
+        "deadzone_m": 0.01,
+        "zone1_limit_m": 0.025,
+        "zone1_stiffness": 400.0,
+        "zone1_damping": 20.0,
+        "zone2_limit_m": 0.045,
+        "zone2_stiffness": 1200.0,
+        "zone2_damping": 40.0,
+        "hardstop_stiffness": 8000.0,
+        "hardstop_base_force_n": 50.0
+    },
+    "detents": {
+        "enabled": false,
+        "width": 0.003,
+        "strength": 45.0,
+        "positions": [-0.03, 0.0, 0.03]
+    },
+    "friction": {
+        "coulomb_n": 0.0,
+        "viscous_coeff": 0.0
+    },
+    "force_controller": {
+        "kp": 0.6,
+        "ki": 0.04,
+        "kd": 0.004
+    },
+    "slew_rate": {
+        "max_force_change_per_second": 2000.0
+    },
+    "observer": {
+        "alpha": 0.25,
+        "beta": 0.005
+    },
+    "safety": {
+        "runaway_velocity_rpm": 450.0,
+        "runaway_torque_threshold": 400,
+        "soft_limit_cushion_pct": 0.15,
+        "soft_limit_max_brake": 2000
+    },
+    "load_cell": {
+        "scale": 0.00001427,
+        "deadband_n": 0.2
+    },
+    "gravity": {
+        "enabled": false,
+        "map": []
+    },
+    "ethercat": {
+        "interface": "eth0",
+        "mapping": "max_control",
+        "mode": 4,
+        "watchdog_ms": 20000
+    },
+    "webserver": {
+        "port": 80,
+        "fallback_port": 8080,
+        "websocket_interval_ms": 50
+    },
+    "calibration": {
+        "calibrated": false,
+        "limit_right": 0,
+        "limit_left": 0,
+        "center": 0,
+        "travel_range": 0,
+        "timestamp": "",
+        "calibration_params": {}
+    }
+}

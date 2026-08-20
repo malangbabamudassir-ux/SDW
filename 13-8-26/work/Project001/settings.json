@@ -1,0 +1,129 @@
+{
+    "system": {
+        "loop_frequency": 1000,
+        "max_torque_permille": 3000,
+        "max_force_n": 1000,
+        "rated_torque_nm": 1.27,
+        "torque_sign": 1.0,
+        "output_gain": 1.0,
+        "screw_lead": 0.014049,
+        "efficiency": 0.4,
+        "encoder_resolution": 131072,
+        "load_cell_enabled": true,
+        "physical_mass": 132.662,
+        "max_velocity_ms": 0.3
+    },
+    "impedance": {
+        "mass": 0.15,
+        "damping": 10.0,
+        "stiffness": 0,
+        "coasting_decay_ms": 150.0,
+        "enable_grounding": true,
+        "enable_drift_clamp": true,
+        "enable_coasting": true,
+        "virtual_center_alpha": 0.01,
+        "max_center_slew_ms": 0.05,
+        "tracking_kp": 200,
+        "tracking_kd": 30,
+        "friction_comp_gain": 0.75,
+        "inertia_comp_gain": 0,
+        "gravity_comp_gain": 0,
+        "force_controller_kp": 0.03
+    },
+    "force_profile": {
+        "enabled": false,
+        "deadzone_m": 0.005,
+        "hardstop_stiffness": 5000,
+        "curve_pos": [
+            0,
+            2,
+            5,
+            12,
+            25,
+            40,
+            60,
+            80,
+            100
+        ],
+        "curve_neg": [
+            0,
+            2,
+            5,
+            12,
+            25,
+            40,
+            60,
+            80,
+            100
+        ]
+    },
+    "friction": {
+        "coulomb_n": 5.0,
+        "stribeck_ratio": 1.4,
+        "v_stribeck": 0.01
+    },
+    "force_controller": {
+        "kp": 0.03,
+        "ki": 0.01,
+        "kd": 0.0005
+    },
+    "slew_rate": {
+        "max_force_change_per_second": 300
+    },
+    "observer": {
+        "alpha": 0.25,
+        "beta": 0.005
+    },
+    "safety": {
+        "runaway_velocity_rpm": 4500.0,
+        "runaway_torque_threshold": 400,
+        "soft_limit_cushion_pct": 0.15,
+        "soft_limit_max_brake": 2000,
+        "end_limit_torque_thresh": 150,
+        "end_limit_confirm_ticks": 50,
+        "end_limit_contact_pct": 0.03,
+        "safety_margin_pct": 0.05,
+        "python_end_limit_safety_enabled": false,
+        "current_safety": {
+            "enabled": true,
+            "threshold_amps": 1,
+            "debounce_ms": 5,
+            "source": "PDO",
+            "auto_recover": false,
+            "sdo_interval_ms": 10,
+            "recovery_debounce_ms": 100
+        }
+    },
+    "load_cell": {
+        "scale": 1.353e-06,
+        "deadband_n": 0.08,
+        "invert": true
+    },
+    "gravity": {
+        "enabled": false,
+        "map": []
+    },
+    "ethercat": {
+        "interface": "eth0",
+        "mapping": "max_control",
+        "mode": 4,
+        "watchdog_ms": 20000
+    },
+    "webserver": {
+        "port": 80,
+        "fallback_port": 8080,
+        "websocket_interval_ms": 50
+    },
+    "calibration": {
+        "calibrated": true,
+        "limit_right": 1094331,
+        "limit_left": -920850,
+        "center": 86740,
+        "travel_range": 2015181,
+        "timestamp": "2024-06-08",
+        "calibration_params": {},
+        "safety_limit_left": -820091,
+        "safety_limit_right": 993572
+    },
+    "virtual_center_target": 0
+}
